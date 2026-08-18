@@ -1,0 +1,650 @@
+[
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 9,
+    "label": "9"
+  },
+  {
+    "color": "yellow",
+    "type": "SKIP",
+    "value": null,
+    "label": "Skip"
+  },
+  {
+    "color": "yellow",
+    "type": "DRAW_TWO",
+    "value": null,
+    "label": "+2"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 9,
+    "label": "9"
+  },
+  {
+    "color": "red",
+    "type": "DRAW_TWO",
+    "value": null,
+    "label": "+2"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 7,
+    "label": "7"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 0,
+    "label": "0"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 8,
+    "label": "8"
+  },
+  {
+    "color": "green",
+    "type": "DRAW_TWO",
+    "value": null,
+    "label": "+2"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 5,
+    "label": "5"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 3,
+    "label": "3"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 4,
+    "label": "4"
+  },
+  {
+    "color": "red",
+    "type": "DRAW_TWO",
+    "value": null,
+    "label": "+2"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 1,
+    "label": "1"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 1,
+    "label": "1"
+  },
+  {
+    "color": "blue",
+    "type": "SKIP",
+    "value": null,
+    "label": "Skip"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 0,
+    "label": "0"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 1,
+    "label": "1"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 4,
+    "label": "4"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 5,
+    "label": "5"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 0,
+    "label": "0"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 5,
+    "label": "5"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 8,
+    "label": "8"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 7,
+    "label": "7"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 4,
+    "label": "4"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 6,
+    "label": "6"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 1,
+    "label": "1"
+  },
+  {
+    "color": "yellow",
+    "type": "REVERSE",
+    "value": null,
+    "label": "Reverse"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 7,
+    "label": "7"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 4,
+    "label": "4"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 2,
+    "label": "2"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 5,
+    "label": "5"
+  },
+  {
+    "color": "blue",
+    "type": "DRAW_TWO",
+    "value": null,
+    "label": "+2"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 7,
+    "label": "7"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 9,
+    "label": "9"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 3,
+    "label": "3"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 2,
+    "label": "2"
+  },
+  {
+    "color": "green",
+    "type": "SKIP",
+    "value": null,
+    "label": "Skip"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 4,
+    "label": "4"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 2,
+    "label": "2"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 5,
+    "label": "5"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 5,
+    "label": "5"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 9,
+    "label": "9"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 0,
+    "label": "0"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 9,
+    "label": "9"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 3,
+    "label": "3"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 7,
+    "label": "7"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 8,
+    "label": "8"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 3,
+    "label": "3"
+  },
+  {
+    "color": "green",
+    "type": "DRAW_TWO",
+    "value": null,
+    "label": "+2"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 3,
+    "label": "3"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 6,
+    "label": "6"
+  },
+  {
+    "color": "wild",
+    "type": "WILD",
+    "value": null,
+    "label": "Wild"
+  },
+  {
+    "color": "yellow",
+    "type": "REVERSE",
+    "value": null,
+    "label": "Reverse"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 8,
+    "label": "8"
+  },
+  {
+    "color": "yellow",
+    "type": "DRAW_TWO",
+    "value": null,
+    "label": "+2"
+  },
+  {
+    "color": "red",
+    "type": "SKIP",
+    "value": null,
+    "label": "Skip"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 8,
+    "label": "8"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 1,
+    "label": "1"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 7,
+    "label": "7"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 2,
+    "label": "2"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 4,
+    "label": "4"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 3,
+    "label": "3"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 9,
+    "label": "9"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 8,
+    "label": "8"
+  },
+  {
+    "color": "green",
+    "type": "REVERSE",
+    "value": null,
+    "label": "Reverse"
+  },
+  {
+    "color": "yellow",
+    "type": "SKIP",
+    "value": null,
+    "label": "Skip"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 6,
+    "label": "6"
+  },
+  {
+    "color": "blue",
+    "type": "REVERSE",
+    "value": null,
+    "label": "Reverse"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 7,
+    "label": "7"
+  },
+  {
+    "color": "wild",
+    "type": "WILD",
+    "value": null,
+    "label": "Wild"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 1,
+    "label": "1"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 2,
+    "label": "2"
+  },
+  {
+    "color": "red",
+    "type": "SKIP",
+    "value": null,
+    "label": "Skip"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 6,
+    "label": "6"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 5,
+    "label": "5"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 6,
+    "label": "6"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 4,
+    "label": "4"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 4,
+    "label": "4"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 2,
+    "label": "2"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 8,
+    "label": "8"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 9,
+    "label": "9"
+  },
+  {
+    "color": "wild",
+    "type": "WILD_DRAW_FOUR",
+    "value": null,
+    "label": "+4"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 5,
+    "label": "5"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 8,
+    "label": "8"
+  },
+  {
+    "color": "red",
+    "type": "REVERSE",
+    "value": null,
+    "label": "Reverse"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 1,
+    "label": "1"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 6,
+    "label": "6"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 2,
+    "label": "2"
+  },
+  {
+    "color": "wild",
+    "type": "WILD",
+    "value": null,
+    "label": "Wild"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 3,
+    "label": "3"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 1,
+    "label": "1"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 7,
+    "label": "7"
+  },
+  {
+    "color": "wild",
+    "type": "WILD_DRAW_FOUR",
+    "value": null,
+    "label": "+4"
+  },
+  {
+    "color": "blue",
+    "type": "NUMBER",
+    "value": 9,
+    "label": "9"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 6,
+    "label": "6"
+  },
+  {
+    "color": "blue",
+    "type": "SKIP",
+    "value": null,
+    "label": "Skip"
+  },
+  {
+    "color": "wild",
+    "type": "WILD_DRAW_FOUR",
+    "value": null,
+    "label": "+4"
+  },
+  {
+    "color": "red",
+    "type": "REVERSE",
+    "value": null,
+    "label": "Reverse"
+  },
+  {
+    "color": "green",
+    "type": "REVERSE",
+    "value": null,
+    "label": "Reverse"
+  },
+  {
+    "color": "wild",
+    "type": "WILD_DRAW_FOUR",
+    "value": null,
+    "label": "+4"
+  },
+  {
+    "color": "green",
+    "type": "SKIP",
+    "value": null,
+    "label": "Skip"
+  },
+  {
+    "color": "blue",
+    "type": "REVERSE",
+    "value": null,
+    "label": "Reverse"
+  },
+  {
+    "color": "blue",
+    "type": "DRAW_TWO",
+    "value": null,
+    "label": "+2"
+  },
+  {
+    "color": "green",
+    "type": "NUMBER",
+    "value": 2,
+    "label": "2"
+  },
+  {
+    "color": "yellow",
+    "type": "NUMBER",
+    "value": 6,
+    "label": "6"
+  },
+  {
+    "color": "red",
+    "type": "NUMBER",
+    "value": 3,
+    "label": "3"
+  },
+  {
+    "color": "wild",
+    "type": "WILD",
+    "value": null,
+    "label": "Wild"
+  }
+]

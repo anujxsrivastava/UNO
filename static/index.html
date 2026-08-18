@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <title>UNO</title>
+    <meta name="description" content="Play UNO against the computer in your browser.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <meta name="theme-color" content="#12121c">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+
+<div id="app" class="app" hidden>
+
+    <header class="topbar">
+        <div class="brand">UNO</div>
+        <div class="round-info">
+            <span id="round-label">Round 1</span>
+            <span class="dot"></span>
+            <span id="deck-label">108 left</span>
+        </div>
+        <button id="menu-btn" class="icon-btn" type="button" aria-label="Game menu">&#9776;</button>
+    </header>
+
+    <section id="opponents" class="opponents" aria-label="Opponents"></section>
+
+    <section class="table" aria-label="Table">
+        <div class="table-inner">
+            <button id="draw-pile" class="pile draw-pile" type="button" aria-label="Draw a card">
+                <div class="card card-back">
+                    <span class="back-oval"><span class="back-text">UNO</span></span>
+                </div>
+                <span id="draw-count" class="pile-count">0</span>
+            </button>
+
+            <div class="table-center">
+                <div id="turn-banner" class="turn-banner">Your turn</div>
+                <div id="direction" class="direction" aria-label="Play direction">
+                    <span class="arrow">&#8635;</span>
+                </div>
+            </div>
+
+            <div class="pile discard-pile">
+                <div id="top-card" class="card" aria-live="polite"></div>
+                <span id="color-chip" class="color-chip" aria-label="Active colour"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="log-strip" aria-live="polite">
+        <p id="message" class="message"></p>
+    </section>
+
+    <section class="hand-area" aria-label="Your hand">
+        <div class="hand-head">
+            <span id="hand-title">Your hand</span>
+            <span id="hand-count" class="hand-count">7 cards</span>
+        </div>
+        <div id="your-hand" class="hand" role="list"></div>
+    </section>
+
+    <nav class="controls" aria-label="Actions">
+        <button id="draw-btn" class="btn btn-draw" type="button">Draw</button>
+        <button id="pass-btn" class="btn btn-pass" type="button" hidden>Pass</button>
+        <button id="uno-btn" class="btn btn-uno" type="button">UNO!</button>
+        <button id="new-btn" class="btn btn-ghost" type="button">New</button>
+    </nav>
+</div>
+
+<!-- colour picker for wild cards -->
+<div id="color-modal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="color-modal-title">
+        <h2 id="color-modal-title">Choose a colour</h2>
+        <div class="color-grid">
+            <button class="color-pick red" data-color="red" type="button">Red</button>
+            <button class="color-pick yellow" data-color="yellow" type="button">Yellow</button>
+            <button class="color-pick green" data-color="green" type="button">Green</button>
+            <button class="color-pick blue" data-color="blue" type="button">Blue</button>
+        </div>
+        <button id="color-cancel" class="btn btn-ghost full" type="button">Cancel</button>
+    </div>
+</div>
+
+<!-- round / match result -->
+<div id="result-modal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="result-title">
+        <h2 id="result-title">Round over</h2>
+        <p id="result-text" class="result-text"></p>
+        <ul id="score-list" class="score-list"></ul>
+        <button id="result-primary" class="btn btn-primary full" type="button">Next round</button>
+        <button id="result-secondary" class="btn btn-ghost full" type="button">New game</button>
+    </div>
+</div>
+
+<!-- menu / setup -->
+<div id="menu-modal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+        <h2 id="menu-title">New game</h2>
+        <p class="menu-hint">How many players?</p>
+        <div class="count-grid">
+            <button class="count-pick" data-count="2" type="button">2</button>
+            <button class="count-pick" data-count="3" type="button">3</button>
+            <button class="count-pick" data-count="4" type="button">4</button>
+        </div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Match the top card by <b>colour</b>, <b>number</b> or <b>symbol</b>.</li>
+                <li>No match? Tap the draw pile. If the drawn card fits you may play it, otherwise pass.</li>
+                <li><b>Skip</b> jumps the next player, <b>Reverse</b> flips the order, <b>+2</b> and <b>+4</b> make them draw.</li>
+                <li>Wilds let you choose the next colour.</li>
+                <li>Down to one card? Hit <b>UNO!</b> before you play it or you draw 2 as a penalty.</li>
+                <li>Empty your hand to win the round and score the cards left in every other hand. First to 500 wins the match.</li>
+            </ul>
+        </details>
+        <button id="menu-close" class="btn btn-ghost full" type="button">Close</button>
+    </div>
+</div>
+
+<div id="boot" class="boot">
+    <div class="boot-card">UNO</div>
+    <p id="boot-text">Shuffling the deck...</p>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

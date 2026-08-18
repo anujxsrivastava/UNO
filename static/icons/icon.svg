@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#12121c"/>
+  <g transform="translate(256 256)">
+    <rect x="-140" y="-190" width="280" height="380" rx="34" fill="#e5352b" stroke="#ffffff" stroke-width="16"/>
+    <ellipse cx="0" cy="0" rx="108" ry="168" fill="#ffffff" transform="rotate(-28)"/>
+    <text x="0" y="34" font-family="Arial Black, Arial, sans-serif" font-size="104" font-weight="900"
+          font-style="italic" fill="#e5352b" text-anchor="middle">UNO</text>
+  </g>
+</svg>

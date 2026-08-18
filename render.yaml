@@ -1,0 +1,21 @@
+# Render blueprint - "New +" > "Blueprint" and point it at this repo.
+#
+# IMPORTANT: --workers 1
+# Game state lives in the in-memory GAMES dict in app.py. Every extra worker is a
+# separate process with its own copy, so a player's requests would randomly land
+# on a worker that has never seen their game and it would look like a reset.
+# Threads share memory, so use threads (not workers) for concurrency.
+services:
+  - type: web
+    name: uno-game
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 8 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true      # Render banata hai aur save rakhta hai
+      - key: FLASK_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: "3.13.7"
