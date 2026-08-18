@@ -5,18 +5,20 @@
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A playable web version of UNO built with Flask and vanilla JavaScript. Play
-against the computer, pass one device around the table, or play online with
-friends using a room code — on a phone, tablet or laptop.
+against the computer on your own device, or online with friends using a room
+code — on a phone, tablet or laptop.
 
-## Three ways to play
+## Two ways to play
 
-The home screen offers all three; pick one and it sets itself up.
+The home screen offers both; pick one and it sets itself up.
 
 | Mode | Who plays | How it works |
 |------|-----------|--------------|
-| **Play vs Computer** | You + 1–3 bots | Bots hold back action cards until you are close to winning |
-| **Pass &amp; Play** | 2–4 people, one device | The screen is covered between turns so nobody sees another hand. Bots can fill spare seats |
-| **Play Online** | 2–4 people, separate devices | Host creates a room and shares a 4-character code. Bots can fill spare seats |
+| **Play vs Computer** | You + 1–3 bots | Works offline once installed. Bots hold back action cards until you are close to winning |
+| **Play Online** | 2–4 people, one device each | Host creates a room and shares a 4-character code. Bots can fill spare seats |
+
+One device means one human player. Several people on the same screen is not a
+thing here — everyone plays from their own phone via a room code.
 
 ## Features
 
@@ -39,9 +41,8 @@ The home screen offers all three; pick one and it sets itself up.
 ### Hand privacy
 
 Nobody can read a hand that is not theirs. The server only ever sends the hand of
-the player doing the looking: online, that is the seat tied to your token; in pass
-and play, it is whoever the device was just handed to. Everyone else is described
-only by how many cards they hold.
+the player doing the looking — online, that is the seat tied to your token.
+Everyone else is described only by how many cards they hold.
 
 ## Quick start
 
@@ -85,7 +86,7 @@ full game state plus `success` and `message`.
 | Endpoint | Method | Description | Request body |
 |----------|--------|-------------|--------------|
 | `/state` | GET | Current game state | – |
-| `/new` | POST | Start a new game | `{"mode": "bot", "bots": 1-3}` or `{"mode": "local", "humans": 2-4, "bots": 0-2, "names": [...]}`. `{"player_count": 2-4}` still works and means you plus bots |
+| `/new` | POST | Start a new game vs bots | `{"bots": 1-3, "names": ["your name"]}`. `{"player_count": 2-4}` also works and means you plus bots |
 | `/play` | POST | Play a card from your hand | `{"card_index": int, "chosen_color": "red\|yellow\|green\|blue", "said_uno": bool}` |
 | `/draw` | POST | Draw one card | `{}` |
 | `/pass` | POST | Pass after drawing | `{}` |

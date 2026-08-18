@@ -282,9 +282,9 @@ class ApiTests(unittest.TestCase):
 
 class RosterAndEventTests(unittest.TestCase):
     def test_roster_seats_humans_anywhere(self):
-        g = Game(roster=[("Anuj", False), ("Priya", False), ("Bot Ava", True)], mode="local")
+        g = Game(roster=[("Anuj", False), ("Priya", False), ("Bot Ava", True)], mode="online")
         self.assertEqual([p.is_ai for p in g.players], [False, False, True])
-        self.assertEqual(g.mode, "local")
+        self.assertEqual(g.mode, "online")
 
     def test_roster_needs_two_players(self):
         with self.assertRaises(ValueError):
@@ -295,7 +295,7 @@ class RosterAndEventTests(unittest.TestCase):
         self.assertEqual(len(g.players), 4)
 
     def test_viewer_sees_only_their_own_hand(self):
-        g = Game(roster=[("A", False), ("B", False)], mode="local")
+        g = Game(roster=[("A", False), ("B", False)], mode="online")
         a = g.to_dict(viewer=0)["your_hand"]
         b = g.to_dict(viewer=1)["your_hand"]
         self.assertNotEqual(a, b)
@@ -347,18 +347,18 @@ class ModeApiTests(unittest.TestCase):
         app_module.app.config["TESTING"] = True
         self.client = app_module.app.test_client()
 
-    def test_local_mode_view_follows_current_player(self):
-        data = self.client.post("/new", json={
-            "mode": "local", "humans": 3, "bots": 1,
-            "names": ["Anuj", "Priya", "Sam"]}).get_json()
-        self.assertEqual(data["mode"], "local")
-        self.assertEqual([p["name"] for p in data["players"]],
-                         ["Anuj", "Priya", "Sam", "Bot Ava"])
-        self.assertEqual(data["viewer"], data["current_player"])
+    def test_only_seat_zero_is_human(self):
+        """Ek device par sirf ek insaan - baaki sab bot."""
+        data = self.client.post("/new", json={"mode": "bot", "bots": 3}).get_json()
+        self.assertEqual([p["is_ai"] for p in data["players"]], [False, True, True, True])
+        self.assertEqual(data["viewer"], 0)
 
-    def test_local_humans_only(self):
-        data = self.client.post("/new", json={"mode": "local", "humans": 4, "bots": 0}).get_json()
-        self.assertEqual([p["is_ai"] for p in data["players"]], [False] * 4)
+    def test_local_mode_request_still_gives_a_bot_game(self):
+        """Purana 'local' payload aaye to bhi ek hi insaan hoga."""
+        data = self.client.post("/new", json={
+            "mode": "local", "humans": 4, "names": ["Anuj", "Priya"]}).get_json()
+        self.assertEqual(data["mode"], "bot")
+        self.assertEqual(sum(0 if p["is_ai"] else 1 for p in data["players"]), 1)
 
     def test_bot_mode_picks_bot_count(self):
         data = self.client.post("/new", json={"mode": "bot", "bots": 3, "names": ["Anuj"]}).get_json()
@@ -366,9 +366,10 @@ class ModeApiTests(unittest.TestCase):
         self.assertEqual(data["players"][0]["name"], "Anuj")
         self.assertEqual([p["is_ai"] for p in data["players"]], [False, True, True, True])
 
-    def test_local_never_starts_with_one_player(self):
-        data = self.client.post("/new", json={"mode": "local", "humans": 1, "bots": 0}).get_json()
-        self.assertGreaterEqual(len(data["players"]), 2)
+    def test_always_at_least_two_players(self):
+        for payload in ({"bots": 0}, {"bots": -5}, {"player_count": 1}, {}):
+            data = self.client.post("/new", json=payload).get_json()
+            self.assertGreaterEqual(len(data["players"]), 2, payload)
 
 
 class OnlineRoomTests(unittest.TestCase):

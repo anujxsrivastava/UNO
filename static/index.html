@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
     <title>UNO</title>
-    <meta name="description" content="Play UNO against the computer, pass and play on one device, or online with friends.">
+    <meta name="description" content="Play UNO against the computer, or online with friends using a room code.">
     <link rel="stylesheet" href="styles.css">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -28,15 +28,10 @@
                 <span class="mode-name">Play vs Computer</span>
                 <span class="mode-desc">One player against 1–3 bots</span>
             </button>
-            <button class="mode-card" data-mode="local" type="button">
-                <span class="mode-icon">👥</span>
-                <span class="mode-name">Pass &amp; Play</span>
-                <span class="mode-desc">2–4 people sharing this device</span>
-            </button>
             <button class="mode-card" data-mode="online" type="button">
                 <span class="mode-icon">🌐</span>
                 <span class="mode-name">Play Online</span>
-                <span class="mode-desc">Friends join with a room code</span>
+                <span class="mode-desc">Friends join from their own phones</span>
             </button>
         </div>
 
@@ -54,28 +49,6 @@
                 <button class="pick" data-value="3" type="button">3</button>
             </div>
             <button id="start-bot" class="btn btn-primary full" type="button">Start game</button>
-            <button class="btn btn-ghost full back-home" type="button">Back</button>
-        </section>
-
-        <!-- pass and play -->
-        <section id="setup-local" class="setup" hidden>
-            <h2>Pass &amp; Play</h2>
-            <p class="setup-hint">Everyone plays on this device. The screen is covered
-                between turns so nobody sees another hand.</p>
-            <p class="field-label">People playing</p>
-            <div class="pick-row" id="local-humans" data-value="2">
-                <button class="pick" data-value="2" type="button">2</button>
-                <button class="pick" data-value="3" type="button">3</button>
-                <button class="pick" data-value="4" type="button">4</button>
-            </div>
-            <p class="field-label">Add bots to fill the table</p>
-            <div class="pick-row" id="local-bots" data-value="0">
-                <button class="pick" data-value="0" type="button">0</button>
-                <button class="pick" data-value="1" type="button">1</button>
-                <button class="pick" data-value="2" type="button">2</button>
-            </div>
-            <div id="local-names" class="names"></div>
-            <button id="start-local" class="btn btn-primary full" type="button">Start game</button>
             <button class="btn btn-ghost full back-home" type="button">Back</button>
         </section>
 
@@ -183,16 +156,6 @@
         <button id="uno-btn" class="btn btn-uno" type="button">UNO!</button>
         <button id="new-btn" class="btn btn-ghost" type="button">New</button>
     </nav>
-</div>
-
-<!-- ===================================================== PASS THE DEVICE -->
-<div id="handoff" class="modal handoff" hidden>
-    <div class="handoff-box">
-        <p class="handoff-label">Pass the device to</p>
-        <h2 id="handoff-name">Player 2</h2>
-        <p class="handoff-hint">Everyone else, look away.</p>
-        <button id="handoff-reveal" class="btn btn-primary full" type="button">Tap to see my cards</button>
-    </div>
 </div>
 
 <!-- ===================================================== MODALS -->

@@ -1,6 +1,6 @@
 /* ============================================================
    UNO frontend
-     - home screen with three modes (bot / pass and play / online)
+     - home screen with two modes (vs computer / online room)
      - players seated around the table on four sides
      - cards fly between seats and the piles
    ============================================================ */
@@ -9,14 +9,13 @@
     "use strict";
 
     var S = {
-        mode: null,            // "bot" | "local" | "online"
+        mode: null,            // "bot" | "online"
         state: null,           // latest state from the server
         busy: false,
         pendingWild: null,     // wild card index waiting for a colour
         unoArmed: false,
         lastSeq: 0,            // last animated event
         prevHand: 0,
-        revealedFor: null,     // pass-and-play: whose hand is on screen
         online: { code: null, token: null, isHost: false },
         timer: null,
         poller: null
@@ -29,10 +28,10 @@
      "direction", "round-label", "deck-label", "draw-btn", "pass-btn", "uno-btn",
      "new-btn", "menu-btn", "home-btn", "color-modal", "color-cancel", "result-modal",
      "result-title", "result-text", "score-list", "result-primary", "result-secondary",
-     "menu-modal", "menu-close", "menu-new", "menu-home", "home-message", "handoff",
-     "handoff-name", "handoff-reveal", "lobby-code", "lobby-members", "lobby-host-tools",
-     "lobby-wait", "start-online", "leave-room", "local-names", "bot-name", "online-name",
-     "room-code", "create-room", "join-room", "start-bot", "start-local"
+     "menu-modal", "menu-close", "menu-new", "menu-home", "home-message",
+     "lobby-code", "lobby-members", "lobby-host-tools", "lobby-wait", "start-online",
+     "leave-room", "bot-name", "online-name", "room-code", "create-room", "join-room",
+     "start-bot"
     ].forEach(function (id) { el[id] = $(id); });
 
     /* ----------------------------------------------------------- networking */
@@ -50,7 +49,7 @@
         });
     }
 
-    /** Game action - path differs between single-device and online play. */
+    /** Game action - path differs between solo play and an online room. */
     function send(action, body) {
         if (S.busy) return Promise.resolve();
         S.busy = true;
@@ -84,13 +83,12 @@
         S.mode = null;
         S.state = null;
         S.lastSeq = 0;
-        S.revealedFor = null;
         show("home");
         closeSetups();
     }
 
     function closeSetups() {
-        ["setup-bot", "setup-local", "setup-online"].forEach(function (id) {
+        ["setup-bot", "setup-online"].forEach(function (id) {
             $(id).hidden = true;
         });
         document.querySelectorAll(".mode-card").forEach(function (c) {
@@ -121,14 +119,6 @@
         S.state = data;
         if (data.message) showMessage(data.message, data.success === false);
         if (first || el.app.hidden) show("game");
-
-        // pass and play: naya khiladi aaya to pehle parda dikhao
-        if (S.mode === "local" && !data.game_over) {
-            var seat = data.current_player;
-            if (!data.players[seat].is_ai && S.revealedFor !== seat) {
-                showHandoff(data.players[seat].name);
-            }
-        }
 
         animateEvents(data.events || []);
         render();
@@ -429,14 +419,12 @@
         var mine = s.current_player === s.viewer && !s.game_over;
         var playable = s.playable || [];
         var drawn = s.drawn_card_index;
-        var hidden = S.mode === "local" && S.revealedFor !== s.viewer && !s.game_over;
-
         el["your-hand"].innerHTML = "";
-        el["your-hand"].className = "hand" + (hidden ? " hidden-hand" : "");
+        el["your-hand"].className = "hand";
 
         s.your_hand.forEach(function (card, index) {
             var node = cardEl(card, { role: "listitem" });
-            var canPlay = mine && !hidden && playable.indexOf(index) !== -1 &&
+            var canPlay = mine && playable.indexOf(index) !== -1 &&
                           (drawn === null || drawn === undefined || drawn === index);
             if (canPlay) {
                 node.classList.add("playable");
@@ -454,16 +442,15 @@
 
         S.prevHand = s.your_hand.length;
         el["hand-count"].textContent = s.your_hand.length + (s.your_hand.length === 1 ? " card" : " cards");
-        el["hand-title"].textContent = (S.mode === "local" || S.mode === "online")
+        el["hand-title"].textContent = S.mode === "online"
             ? s.players[s.viewer].name + "'s hand" : "Your hand";
     }
 
     function renderControls() {
         var s = S.state;
         var mine = s.current_player === s.viewer && !s.game_over;
-        var hidden = S.mode === "local" && S.revealedFor !== s.viewer;
         var mustDecide = s.drawn_card_index !== null && s.drawn_card_index !== undefined;
-        var live = mine && !hidden && !S.busy;
+        var live = mine && !S.busy;
 
         el["draw-pile"].disabled = !live || mustDecide;
         el["draw-btn"].disabled = !live || mustDecide;
@@ -514,20 +501,6 @@
 
     function showHomeMessage(text) { el["home-message"].textContent = text || ""; }
 
-    /* ------------------------------------------------------ pass and play */
-
-    function showHandoff(name) {
-        el["handoff-name"].textContent = name;
-        el.handoff.hidden = false;
-    }
-
-    el["handoff-reveal"].addEventListener("click", function () {
-        el.handoff.hidden = true;
-        S.revealedFor = S.state ? S.state.current_player : null;
-        S.prevHand = 0;
-        render();
-    });
-
     /* -------------------------------------------------------------- lobby */
 
     function renderLobby(data) {
@@ -570,7 +543,6 @@
         var said = S.state.your_hand.length === 2 ? S.unoArmed : false;
         S.unoArmed = false;
         S.prevHand = S.state.your_hand.length - 1;
-        if (S.mode === "local") S.revealedFor = null;   // chaal ke baad parda wapas
         send("/play", { card_index: index, chosen_color: colour, said_uno: said });
     }
 
@@ -589,40 +561,14 @@
         });
     }
 
-    function localNameInputs() {
-        var n = pickValue("local-humans");
-        var existing = {};
-        el["local-names"].querySelectorAll("input").forEach(function (i, idx) { existing[idx] = i.value; });
-        el["local-names"].innerHTML = "";
-        for (var i = 0; i < n; i++) {
-            var input = document.createElement("input");
-            input.type = "text";
-            input.maxLength = 14;
-            input.placeholder = "Player " + (i + 1);
-            input.value = existing[i] || "";
-            input.autocomplete = "off";
-            el["local-names"].appendChild(input);
-        }
-    }
-
-    function namesFrom(container) {
-        var out = [];
-        container.querySelectorAll("input").forEach(function (i) { out.push(i.value.trim()); });
-        return out;
-    }
-
     function beginGame(mode, body) {
         S.mode = mode;
         S.state = null;
         S.lastSeq = 0;
         S.animReady = false;
         S.prevHand = 0;
-        S.revealedFor = mode === "local" ? null : 0;
         body.mode = mode;
-        call("/new", body).then(function (data) {
-            if (mode === "local") S.revealedFor = null;
-            apply(data);
-        }).catch(function (e) { showHomeMessage(e.message); });
+        call("/new", body).then(apply).catch(function (e) { showHomeMessage(e.message); });
     }
 
     /* ---------------------------------------------------------- home wiring */
@@ -641,23 +587,12 @@
     });
 
     wirePickRow("bot-count");
-    wirePickRow("local-humans", localNameInputs);
-    wirePickRow("local-bots");
     wirePickRow("lobby-bots", function () {
         el["start-online"].disabled = false;
     });
-    localNameInputs();
 
     el["start-bot"].addEventListener("click", function () {
         beginGame("bot", { bots: pickValue("bot-count"), names: [el["bot-name"].value.trim()] });
-    });
-
-    el["start-local"].addEventListener("click", function () {
-        beginGame("local", {
-            humans: pickValue("local-humans"),
-            bots: pickValue("local-bots"),
-            names: namesFrom(el["local-names"])
-        });
     });
 
     el["create-room"].addEventListener("click", function () {
@@ -665,7 +600,7 @@
         call("/online/create", { name: el["online-name"].value.trim() }).then(function (d) {
             if (d.success === false) { showHomeMessage(d.message); return; }
             S.online.code = d.code; S.online.token = d.token; S.online.isHost = true;
-            S.animReady = false; S.lastSeq = 0; S.prevHand = 0; S.revealedFor = 0;
+            S.animReady = false; S.lastSeq = 0; S.prevHand = 0;
             apply(d);
             startPolling();
         }).catch(function (e) { showHomeMessage(e.message); });
@@ -678,7 +613,7 @@
         call("/online/join", { code: code, name: el["online-name"].value.trim() }).then(function (d) {
             if (d.success === false) { showHomeMessage(d.message); return; }
             S.online.code = d.code; S.online.token = d.token; S.online.isHost = !!d.is_host;
-            S.animReady = false; S.lastSeq = 0; S.prevHand = 0; S.revealedFor = 0;
+            S.animReady = false; S.lastSeq = 0; S.prevHand = 0;
             apply(d);
             startPolling();
         }).catch(function (e) { showHomeMessage(e.message); });
@@ -701,10 +636,7 @@
     el["draw-pile"].addEventListener("click", function () {
         if (!el["draw-pile"].disabled) send("/draw", {});
     });
-    el["pass-btn"].addEventListener("click", function () {
-        if (S.mode === "local") S.revealedFor = null;
-        send("/pass", {});
-    });
+    el["pass-btn"].addEventListener("click", function () { send("/pass", {}); });
 
     el["uno-btn"].addEventListener("click", function () {
         S.unoArmed = true;
@@ -721,7 +653,6 @@
     el["menu-new"].addEventListener("click", function () {
         el["menu-modal"].hidden = true;
         S.prevHand = 0;
-        S.revealedFor = S.mode === "local" ? null : 0;
         send("/reset", {});
     });
 
@@ -743,7 +674,6 @@
     el["result-primary"].addEventListener("click", function () {
         el["result-modal"].hidden = true;
         S.prevHand = 0;
-        S.revealedFor = S.mode === "local" ? null : 0;
         send(S.state.match_over ? "/reset" : "/next-round", {});
     });
 

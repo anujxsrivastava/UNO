@@ -681,7 +681,6 @@ body {
 
 .hand .card.dim { opacity: 0.42; }
 .hand .card.deal-in { animation: dealIn 0.28s ease-out both; }
-.hand.hidden-hand .card { visibility: hidden; }
 
 @keyframes dealIn {
     from { transform: translateY(30px) scale(0.85); opacity: 0; }
@@ -792,14 +791,6 @@ body {
 .rules summary { cursor: pointer; color: var(--text); font-weight: 700; padding: 6px 0; }
 .rules ul { margin: 6px 0 0; padding-left: 18px; }
 .rules li { margin-bottom: 6px; line-height: 1.4; }
-
-/* pass-the-device cover */
-.handoff { background: rgba(4, 8, 6, 0.97); backdrop-filter: blur(10px); z-index: 70; }
-
-.handoff-box { text-align: center; max-width: 340px; width: 100%; display: grid; gap: 8px; }
-.handoff-label { margin: 0; color: var(--muted); font-size: 0.9rem; }
-.handoff-box h2 { margin: 0; font-size: 2rem; color: var(--yellow); }
-.handoff-hint { margin: 0 0 12px; color: var(--muted); font-size: 0.8rem; }
 
 /* ============================================================ BOOT */
 

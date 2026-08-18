@@ -1,9 +1,8 @@
 """Flask backend for the UNO game.
 
-Teen tarah se khel sakte ho:
+Do tarah se khel sakte ho:
   bot    - tum vs computer (browser session me game)
-  local  - ek hi device par kai insaan, baari baari (pass and play)
-  online - alag alag device, room code se jud kar
+  online - alag alag device par log, room code se jud kar
 """
 
 import os
@@ -20,9 +19,12 @@ app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "uno-dev-secret-change-m
 app.config["JSON_SORT_KEYS"] = False
 CORS(app, supports_credentials=True)
 
-# session id -> Game (bot aur local mode ke liye)
+# session id -> Game (vs computer mode)
 GAMES = {}
 MAX_GAMES = 400
+
+# solo game me insaan hamesha pehli seat par baithta hai
+HUMAN = 0
 
 ROOMS = RoomStore()
 
@@ -49,23 +51,10 @@ def get_game(create=True):
     return game
 
 
-def viewer_of(game):
-    """Local mode me jiski baari hai wahi apna haath dekhta hai."""
-    if game.mode == "local":
-        return game.current_player
-    return 0
-
-
-def actor_of(game):
-    """Kaun chal chal sakta hai. Bot mode me sirf player 0."""
-    if game.mode == "local":
-        return game.current_player
-    return 0
-
-
 def state_response(ok=True, message=""):
+    # session game me insaan hamesha seat 0 par hota hai
     game = get_game()
-    payload = game.to_dict(viewer=viewer_of(game))
+    payload = game.to_dict(viewer=HUMAN)
     payload["success"] = ok
     payload["message"] = message
     return jsonify(payload)
@@ -74,17 +63,14 @@ def state_response(ok=True, message=""):
 def act(method_name, *args, **kwargs):
     """Session game par ek chaal chalao aur nayi state lauta do."""
     game = get_game()
-    actor = actor_of(game)
-    if game.players[actor].is_ai:
-        return state_response(False, "It is the computer's turn.")
-    ok, msg = getattr(game, method_name)(actor, *args, **kwargs)
+    ok, msg = getattr(game, method_name)(HUMAN, *args, **kwargs)
     return state_response(ok, msg)
 
 
 def roster_from(data):
-    """Home screen ke options se players ki list banao."""
-    mode = data.get("mode", "bot")
+    """Home screen ke options se players ki list banao (tum + bots)."""
     names = [str(n).strip()[:14] for n in (data.get("names") or [])]
+    you = names[0] if names and names[0] else "You"
 
     def clamp(value, low, high, fallback):
         try:
@@ -93,24 +79,12 @@ def roster_from(data):
             return fallback
 
     # purana API: {"player_count": n} = tum + (n-1) bots
-    if "player_count" in data and "bots" not in data and mode == "bot":
-        total = clamp(data.get("player_count"), 2, Game.MAX_PLAYERS, 2)
-        roster = [(names[0] if names and names[0] else "You", False)]
-        roster += [(Game.BOT_NAMES[i], True) for i in range(total - 1)]
-        return roster, "bot"
+    if "player_count" in data and "bots" not in data:
+        bots = clamp(data.get("player_count"), 2, Game.MAX_PLAYERS, 2) - 1
+    else:
+        bots = clamp(data.get("bots", 1), 1, Game.MAX_PLAYERS - 1, 1)
 
-    if mode == "local":
-        humans = clamp(data.get("humans", 2), 1, Game.MAX_PLAYERS, 2)
-        bots = clamp(data.get("bots", 0), 0, Game.MAX_PLAYERS - humans, 0)
-        if humans + bots < 2:
-            bots = 1
-        roster = [(names[i] if i < len(names) and names[i] else "Player %d" % (i + 1), False)
-                  for i in range(humans)]
-        roster += [(Game.BOT_NAMES[i], True) for i in range(bots)]
-        return roster, "local"
-
-    bots = clamp(data.get("bots", 1), 1, Game.MAX_PLAYERS - 1, 1)
-    roster = [(names[0] if names and names[0] else "You", False)]
+    roster = [(you, False)]
     roster += [(Game.BOT_NAMES[i], True) for i in range(bots)]
     return roster, "bot"
 
@@ -139,7 +113,7 @@ def service_worker():
     return response
 
 
-# ------------------------------------------------- single device (bot/local)
+# --------------------------------------------------------- solo (vs computer)
 
 @app.route("/state", methods=["GET"])
 def get_state():
