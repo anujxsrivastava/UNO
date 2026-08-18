@@ -4,24 +4,44 @@
 [![Flask Version](https://img.shields.io/badge/flask-3.0+-green.svg)](https://flask.palletsprojects.com/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A playable web version of UNO built with Flask and vanilla JavaScript. You play
-against 1–3 computer opponents in the browser — phone, tablet or laptop.
+A playable web version of UNO built with Flask and vanilla JavaScript. Play
+against the computer, pass one device around the table, or play online with
+friends using a room code — on a phone, tablet or laptop.
+
+## Three ways to play
+
+The home screen offers all three; pick one and it sets itself up.
+
+| Mode | Who plays | How it works |
+|------|-----------|--------------|
+| **Play vs Computer** | You + 1–3 bots | Bots hold back action cards until you are close to winning |
+| **Pass &amp; Play** | 2–4 people, one device | The screen is covered between turns so nobody sees another hand. Bots can fill spare seats |
+| **Play Online** | 2–4 people, separate devices | Host creates a room and shares a 4-character code. Bots can fill spare seats |
 
 ## Features
 
 - **Full UNO rules** — Skip, Reverse, +2, Wild, Wild +4, the draw-then-play rule,
   the UNO call with a 2-card penalty, deck reshuffling and round scoring.
-- **Computer opponents** — 2 to 4 players; bots save their action cards for when
-  you are close to winning and pick the colour they hold most of.
+- **Players seated around the table** — you at the bottom, everyone else placed
+  left, top and right in clockwise turn order, each with their own fanned hand.
+- **Cards that move** — every play flies from the player's seat to the discard
+  pile, and every draw flies from the deck to the player who took it.
 - **Match play** — every round scores the cards left in the losing hands; first
   player to 500 points wins the match.
-- **Responsive** — one layout that adapts to phone portrait, phone landscape,
-  tablet and desktop. Cards are drawn in pure CSS, so nothing depends on images.
+- **Responsive** — one layout for phone portrait, phone landscape, tablet and
+  desktop. All card art is CSS and inline SVG, so nothing depends on images.
 - **Touch friendly** — 48px minimum tap targets, no hover-only interactions,
   swipeable hand, safe-area padding for notched phones.
 - **Installable PWA** — manifest, icons and a service worker that caches the app
   shell while always fetching game state live.
-- **Tested** — 29 unit and API tests plus a randomised full-game fuzz check.
+- **Tested** — 49 unit and API tests plus a randomised full-game fuzz check.
+
+### Hand privacy
+
+Nobody can read a hand that is not theirs. The server only ever sends the hand of
+the player doing the looking: online, that is the seat tied to your token; in pass
+and play, it is whoever the device was just handed to. Everyone else is described
+only by how many cards they hold.
 
 ## Quick start
 
@@ -65,7 +85,7 @@ full game state plus `success` and `message`.
 | Endpoint | Method | Description | Request body |
 |----------|--------|-------------|--------------|
 | `/state` | GET | Current game state | – |
-| `/new` | POST | Start a new game | `{"player_count": 2-4}` |
+| `/new` | POST | Start a new game | `{"mode": "bot", "bots": 1-3}` or `{"mode": "local", "humans": 2-4, "bots": 0-2, "names": [...]}`. `{"player_count": 2-4}` still works and means you plus bots |
 | `/play` | POST | Play a card from your hand | `{"card_index": int, "chosen_color": "red\|yellow\|green\|blue", "said_uno": bool}` |
 | `/draw` | POST | Draw one card | `{}` |
 | `/pass` | POST | Pass after drawing | `{}` |
@@ -73,6 +93,25 @@ full game state plus `success` and `message`.
 | `/ai-step` | POST | Advance the current bot by one move | `{}` |
 | `/next-round` | POST | Deal the next round after a win | `{}` |
 | `/reset` | POST | Reset scores and start over | `{}` |
+
+### Online endpoints
+
+Online play is not cookie-scoped — each player gets a `token` on create/join and
+sends it with every action, which is what decides whose hand they can see.
+
+| Endpoint | Method | Description | Request body |
+|----------|--------|-------------|--------------|
+| `/online/create` | POST | Open a room, become host | `{"name": str}` → `{"code", "token"}` |
+| `/online/join` | POST | Join by code | `{"code": str, "name": str}` → `{"code", "token"}` |
+| `/online/start` | POST | Host deals the first round | `{"code", "token", "bots": 0-2}` |
+| `/online/state` | GET | Lobby or game state for you | query `?code=&token=` |
+| `/online/play` `/draw` `/pass` `/uno` | POST | Same as above, plus `code` and `token` | |
+| `/online/ai-step` | POST | Advance a bot in the room | `{"code", "token"}` |
+| `/online/next-round` | POST | Deal the next round | `{"code", "token"}` |
+| `/online/leave` | POST | Leave the lobby | `{"code", "token"}` |
+
+Clients poll `/online/state` about once a second — a turn-based card game does not
+need WebSockets. Rooms are dropped after 3 hours idle.
 
 ### Example
 
@@ -84,16 +123,19 @@ curl -c jar -b jar http://localhost:5000/state
 curl -c jar -b jar -X POST http://localhost:5000/play -H "Content-Type: application/json" -d "{\"card_index\": 0, \"said_uno\": false}"
 ```
 
-Key state fields: `top_card`, `active_color`, `your_hand`, `playable` (indexes you
-may legally play), `drawn_card_index`, `current_player`, `direction`, `players`,
-`game_over`, `winner`, `match_over`, `log`.
+Key state fields: `top_card`, `active_color`, `your_hand` (only ever your own),
+`viewer` (which seat that hand belongs to), `playable` (indexes you may legally
+play), `drawn_card_index`, `current_player`, `direction`, `players`, `game_over`,
+`winner`, `match_over`, `log`, and `events` — the play/draw stream the frontend
+uses to animate cards moving between seats.
 
 ## Project structure
 
 ```
 UNO/
-│── app.py              # Flask routes, one game per browser session
+│── app.py              # Flask routes for all three modes
 │── game.py             # Rules engine: deck, turns, effects, scoring, bot
+│── rooms.py            # Online rooms: codes, membership, per-player tokens
 │── test_game.py        # Unit + API tests
 │── export_deck_json.py # Dumps a shuffled deck to uno_deck.json
 │── requirements.txt
@@ -108,8 +150,8 @@ UNO/
 
 ## Deployment
 
-Game state lives in the in-memory `GAMES` dict in `app.py`, which decides where
-this can be hosted:
+Game state lives in memory — the `GAMES` dict in `app.py` and the room store in
+`rooms.py` — which decides where this can be hosted:
 
 | Platform | Works | Why |
 |----------|-------|-----|
@@ -132,9 +174,10 @@ To set it up by hand instead, create a **Web Service** with:
 `Procfile` carries the same start command for Railway and other Heroku-style hosts.
 
 **Use exactly one worker.** Each additional gunicorn worker is a separate process
-with its own `GAMES` dict, so a player's requests would land on a worker that has
-never seen their game and it would look like the game reset. Threads share memory,
-so scale with `--threads`, not `--workers`.
+with its own `GAMES` dict and its own room store, so a player's requests would land
+on a worker that has never seen their game — an online room created on one worker
+would be "not found" on another. Threads share memory, so scale with `--threads`,
+not `--workers`.
 
 Two other things to expect:
 
@@ -143,7 +186,7 @@ Two other things to expect:
 - On Render's free tier the service sleeps after inactivity, which clears games in
   progress and makes the next request slow while it wakes.
 
-To run several workers or survive restarts, move `GAMES` to Redis.
+To run several workers or survive restarts, move `GAMES` and the room store to Redis.
 
 ### Running locally
 

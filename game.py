@@ -137,13 +137,24 @@ class Game:
     """Ek poora UNO game: 2-4 players, player 0 hamesha insaan hai."""
 
     HAND_SIZE = 7
+    MAX_PLAYERS = 4
     DEFAULT_NAMES = ["You", "Bot Ava", "Bot Neo", "Bot Rex"]
+    BOT_NAMES = ["Bot Ava", "Bot Neo", "Bot Rex"]
 
-    def __init__(self, player_count=2, target_score=500):
-        player_count = max(2, min(4, int(player_count)))
+    def __init__(self, player_count=2, roster=None, target_score=500, mode="bot"):
+        """roster = [(name, is_ai), ...]. Bina roster ke: player 0 insaan, baaki bot."""
+        if roster is None:
+            player_count = max(2, min(self.MAX_PLAYERS, int(player_count)))
+            roster = [(self.DEFAULT_NAMES[i], i > 0) for i in range(player_count)]
+        roster = list(roster)[: self.MAX_PLAYERS]
+        if len(roster) < 2:
+            raise ValueError("A game needs at least 2 players.")
+
+        self.mode = mode                # "bot" | "local" | "online"
         self.target_score = target_score
-        self.players = [Player(self.DEFAULT_NAMES[i], is_ai=(i > 0))
-                        for i in range(player_count)]
+        self.players = [Player(name, is_ai) for name, is_ai in roster]
+        self.events = []                # animation ke liye - kaunsa card kahan gaya
+        self.event_seq = 0
         self.round_number = 0
         self.match_over = False
         self.match_winner = None
@@ -162,6 +173,7 @@ class Game:
         self.winner = None
         self.drawn_card_index = None        # abhi jo card uthaya, wahi khel sakte ho
         self.log = []
+        self.events = []                    # nayi round, purani animations bhool jao
 
         for player in self.players:
             player.hand = []
@@ -233,11 +245,20 @@ class Game:
             drawn.append(card)
         if drawn:
             self.players[player_idx].said_uno = False
+            self._event("draw", player=player_idx, count=len(drawn))
         return drawn
 
     def _note(self, message):
         self.log.append(message)
         self.log = self.log[-40:]
+
+    def _event(self, kind, **fields):
+        """Frontend isse card ki udaan (animation) banata hai."""
+        self.event_seq += 1
+        fields["seq"] = self.event_seq
+        fields["kind"] = kind
+        self.events.append(fields)
+        self.events = self.events[-12:]
 
     def _say(self, player, bot_form, you_form):
         """Log line with the right verb: 'Bot Ava draws 2' vs 'You draw 2'."""
@@ -306,6 +327,7 @@ class Game:
         if card.is_wild:
             message += " and chose " + new_color.value
         self._note(message + ".")
+        self._event("play", player=player_idx, card=card.to_dict())
 
         # UNO call - ek card bacha aur bola nahi to 2 card penalty
         if len(player.hand) == 1:
@@ -479,8 +501,13 @@ class Game:
     # -------------------------------------------------------------- serialising
 
     def to_dict(self, viewer=0):
+        """viewer = jiski aankhon se dekh rahe hain (uska hi haath dikhta hai)."""
+        viewer = max(0, min(len(self.players) - 1, int(viewer)))
         top = self.top_card
         return {
+            "mode": self.mode,
+            "viewer": viewer,
+            "events": list(self.events),
             "round": self.round_number,
             "top_card": top.to_dict() if top else None,
             "active_color": self.active_color.value,

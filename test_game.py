@@ -280,5 +280,200 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(len(other.get("/state").get_json()["players"]), 4)
 
 
+class RosterAndEventTests(unittest.TestCase):
+    def test_roster_seats_humans_anywhere(self):
+        g = Game(roster=[("Anuj", False), ("Priya", False), ("Bot Ava", True)], mode="local")
+        self.assertEqual([p.is_ai for p in g.players], [False, False, True])
+        self.assertEqual(g.mode, "local")
+
+    def test_roster_needs_two_players(self):
+        with self.assertRaises(ValueError):
+            Game(roster=[("Solo", False)])
+
+    def test_roster_is_capped_at_four(self):
+        g = Game(roster=[("a", False)] * 6)
+        self.assertEqual(len(g.players), 4)
+
+    def test_viewer_sees_only_their_own_hand(self):
+        g = Game(roster=[("A", False), ("B", False)], mode="local")
+        a = g.to_dict(viewer=0)["your_hand"]
+        b = g.to_dict(viewer=1)["your_hand"]
+        self.assertNotEqual(a, b)
+        self.assertEqual(g.to_dict(viewer=1)["viewer"], 1)
+
+    def test_events_describe_play_and_draw(self):
+        g = Game(player_count=2)
+        g.players[0].hand = [Card(Color.RED, CardType.NUMBER, 3),
+                             Card(Color.BLUE, CardType.NUMBER, 8)]
+        g.discard_pile = [Card(Color.RED, CardType.NUMBER, 5)]
+        g.active_color = Color.RED
+        g.current_player = 0
+        g.events = []
+        g.play_card(0, 0, said_uno=True)
+        kinds = [e["kind"] for e in g.events]
+        self.assertIn("play", kinds)
+        played = [e for e in g.events if e["kind"] == "play"][0]
+        self.assertEqual(played["player"], 0)
+        self.assertEqual(played["card"]["type"], "NUMBER")
+        self.assertTrue(all("seq" in e for e in g.events))
+
+    def test_event_seq_always_increases(self):
+        """Har snapshot me seq badhta hai, aur sabse bada seq kabhi ghatta nahi."""
+        g = Game(player_count=3)
+        highest = 0
+        for _ in range(12):
+            if g.game_over:
+                break
+            if g.players[g.current_player].is_ai:
+                g.ai_take_turn()
+            else:
+                g.draw_card(0)
+            seqs = [e["seq"] for e in g.events]
+            self.assertEqual(seqs, sorted(seqs), "events out of order in one snapshot")
+            self.assertEqual(len(seqs), len(set(seqs)), "duplicate seq numbers")
+            if seqs:
+                self.assertGreaterEqual(max(seqs), highest)
+                highest = max(seqs)
+
+    def test_events_are_capped(self):
+        g = Game(player_count=2)
+        for _ in range(60):
+            g._event("draw", player=0, count=1)
+        self.assertLessEqual(len(g.events), 12)
+
+
+class ModeApiTests(unittest.TestCase):
+    def setUp(self):
+        app_module.app.config["TESTING"] = True
+        self.client = app_module.app.test_client()
+
+    def test_local_mode_view_follows_current_player(self):
+        data = self.client.post("/new", json={
+            "mode": "local", "humans": 3, "bots": 1,
+            "names": ["Anuj", "Priya", "Sam"]}).get_json()
+        self.assertEqual(data["mode"], "local")
+        self.assertEqual([p["name"] for p in data["players"]],
+                         ["Anuj", "Priya", "Sam", "Bot Ava"])
+        self.assertEqual(data["viewer"], data["current_player"])
+
+    def test_local_humans_only(self):
+        data = self.client.post("/new", json={"mode": "local", "humans": 4, "bots": 0}).get_json()
+        self.assertEqual([p["is_ai"] for p in data["players"]], [False] * 4)
+
+    def test_bot_mode_picks_bot_count(self):
+        data = self.client.post("/new", json={"mode": "bot", "bots": 3, "names": ["Anuj"]}).get_json()
+        self.assertEqual(len(data["players"]), 4)
+        self.assertEqual(data["players"][0]["name"], "Anuj")
+        self.assertEqual([p["is_ai"] for p in data["players"]], [False, True, True, True])
+
+    def test_local_never_starts_with_one_player(self):
+        data = self.client.post("/new", json={"mode": "local", "humans": 1, "bots": 0}).get_json()
+        self.assertGreaterEqual(len(data["players"]), 2)
+
+
+class OnlineRoomTests(unittest.TestCase):
+    def setUp(self):
+        app_module.app.config["TESTING"] = True
+        self.host = app_module.app.test_client()
+        self.guest = app_module.app.test_client()
+
+    def open_room(self, guest_name="Priya"):
+        a = self.host.post("/online/create", json={"name": "Anuj"}).get_json()
+        b = self.guest.post("/online/join",
+                            json={"code": a["code"], "name": guest_name}).get_json()
+        return a, b
+
+    def test_create_and_join(self):
+        a, b = self.open_room()
+        self.assertEqual(len(a["code"]), 4)
+        self.assertEqual([m["name"] for m in b["members"]], ["Anuj", "Priya"])
+        self.assertTrue(a["is_host"])
+        self.assertFalse(b["is_host"])
+
+    def test_unknown_code_is_reported(self):
+        r = self.guest.post("/online/join", json={"code": "ZZZZ", "name": "X"}).get_json()
+        self.assertFalse(r["success"])
+        self.assertIn("No room", r["message"])
+
+    def test_only_host_starts(self):
+        a, b = self.open_room()
+        bad = self.guest.post("/online/start",
+                              json={"code": a["code"], "token": b["token"]}).get_json()
+        self.assertFalse(bad["success"])
+        good = self.host.post("/online/start",
+                              json={"code": a["code"], "token": a["token"]}).get_json()
+        self.assertTrue(good["success"])
+        self.assertEqual(good["phase"], "playing")
+
+    def test_hands_stay_private(self):
+        a, b = self.open_room()
+        self.host.post("/online/start", json={"code": a["code"], "token": a["token"]})
+        sa = self.host.get("/online/state?code=%s&token=%s" % (a["code"], a["token"])).get_json()
+        sb = self.guest.get("/online/state?code=%s&token=%s" % (a["code"], b["token"])).get_json()
+        self.assertEqual(sa["viewer"], 0)
+        self.assertEqual(sb["viewer"], 1)
+        self.assertNotEqual(sa["your_hand"], sb["your_hand"])
+
+    def test_cannot_play_out_of_turn_online(self):
+        a, b = self.open_room()
+        self.host.post("/online/start", json={"code": a["code"], "token": a["token"]})
+        state = self.host.get("/online/state?code=%s&token=%s" % (a["code"], a["token"])).get_json()
+        waiting = b if state["current_player"] == 0 else a
+        r = self.guest.post("/online/play", json={
+            "code": a["code"], "token": waiting["token"], "card_index": 0}).get_json()
+        self.assertFalse(r["success"])
+
+    def test_bad_token_rejected(self):
+        a, _ = self.open_room()
+        r = self.guest.get("/online/state?code=%s&token=nope" % a["code"]).get_json()
+        self.assertFalse(r["success"])
+
+    def test_room_fills_up(self):
+        a, _ = self.open_room()
+        for name in ("C", "D"):
+            app_module.app.test_client().post("/online/join",
+                                              json={"code": a["code"], "name": name})
+        extra = app_module.app.test_client().post(
+            "/online/join", json={"code": a["code"], "name": "E"}).get_json()
+        self.assertFalse(extra["success"])
+        self.assertIn("full", extra["message"])
+
+    def test_host_can_add_bots(self):
+        a = self.host.post("/online/create", json={"name": "Anuj"}).get_json()
+        solo = self.host.post("/online/start",
+                              json={"code": a["code"], "token": a["token"]}).get_json()
+        self.assertFalse(solo["success"], "one human alone cannot start")
+        started = self.host.post("/online/start", json={
+            "code": a["code"], "token": a["token"], "bots": 2}).get_json()
+        self.assertTrue(started["success"])
+        self.assertEqual([p["is_ai"] for p in started["players"]], [False, True, True])
+
+    def test_full_online_round_plays_out(self):
+        a, b = self.open_room()
+        self.host.post("/online/start", json={"code": a["code"], "token": a["token"]})
+        seats = {0: (self.host, a["token"]), 1: (self.guest, b["token"])}
+        state = self.host.get("/online/state?code=%s&token=%s" % (a["code"], a["token"])).get_json()
+        for _ in range(3000):
+            if state["game_over"]:
+                break
+            client, token = seats[state["current_player"]]
+            body = {"code": a["code"], "token": token}
+            me = client.get("/online/state?code=%s&token=%s" % (a["code"], token)).get_json()
+            if me["drawn_card_index"] is not None:
+                client.post("/online/pass", json=body)
+            elif me["playable"]:
+                idx = me["playable"][0]
+                card = me["your_hand"][idx]
+                body.update({"card_index": idx, "said_uno": True,
+                             "chosen_color": "red" if card["color"] == "wild" else None})
+                client.post("/online/play", json=body)
+            else:
+                client.post("/online/draw", json=body)
+            state = self.host.get("/online/state?code=%s&token=%s"
+                                  % (a["code"], a["token"])).get_json()
+        self.assertTrue(state["game_over"])
+        self.assertIsNotNone(state["winner"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
