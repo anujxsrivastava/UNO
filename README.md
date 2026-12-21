@@ -1,5 +1,7 @@
 # UNO Game
 
+[![CI](https://github.com/anujxsrivastava/UNO/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/anujxsrivastava/UNO/actions/workflows/tests.yml)
+
 [![Python Version](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 [![Flask Version](https://img.shields.io/badge/flask-3.0+-green.svg)](https://flask.palletsprojects.com/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
