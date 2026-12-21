@@ -8,6 +8,10 @@ A playable web version of UNO built with Flask and vanilla JavaScript. Play
 against the computer on your own device, or online with friends using a room
 code — on a phone, tablet or laptop.
 
+## Try a round
+
+[Open the hosted game](https://uno-game-k213.onrender.com/) or follow the [local setup](#quick-start). Choose **Play vs Computer** for one player. For online play, create a room on one device and join from another using the four-character code. Check that each player sees their own hand and that turns stay in sync.
+
 ## Two ways to play
 
 The home screen offers both; pick one and it sets itself up.
